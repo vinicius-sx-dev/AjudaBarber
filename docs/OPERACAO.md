@@ -1,0 +1,9 @@
+# Operação e privacidade
+
+O AjudaBarber usa nome, telefone e e-mail para autenticação, atendimento e contato operacional. Guarda horários, serviços, comparecimento e preferências para executar a agenda, aplicar as regras de confirmação e mostrar o histórico ao titular. O cliente pode editar seus dados em Perfil e consultar seu histórico. Dependentes usam apelido opcional. Os dados do mural alheio se limitam ao intervalo ocupado.
+
+Antes de distribuir o app, publique a política com nome e contato do operador, prazos de retenção, canal para acesso, cópia e correção dos dados, e fluxo web de exclusão. O operador atende solicitações pelo contato divulgado, verifica a identidade pelos dados já cadastrados e fornece a cópia por canal autenticado. Documente nesse endereço as etapas de Perfil → Solicitar exclusão de conta. Mantenha um formulário ou contato web acessível ao usuário que já desinstalou o app. Informe o endereço efetivamente publicado nos cadastros das lojas.
+
+A exclusão dentro do app exige senha e confirmação. O cliente pode cancelar primeiro as reservas ainda dentro do prazo. Ao solicitar a exclusão, a conta é desativada, sessões e push são revogados e modelos são excluídos. As reservas confirmadas continuam ocupando a agenda. O worker anonimiza nome, telefone, e-mail e apelidos após 30 dias, se não houver reserva futura em aberto. O operador deve coordenar a retenção dos backups e dados do provedor com a política publicada.
+
+Snapshots de participantes e serviços mantêm a ordem em JSON associado ao atendimento. Usuários, serviços, reservas, solicitações, eventos, dispositivos e entregas têm registros relacionais. Um lock singleton MySQL serializa alterações na agenda e mantém reserva e avisos na mesma transação. Em implantação, aplique as migrações antes de iniciar os processos, rode backups e teste restauração.
