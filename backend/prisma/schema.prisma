@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "mysql"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  ADMIN
+  CLIENT
+}
+enum Status {
+  AGENDADO
+  FINALIZADO
+  NAO_COMPARECEU
+  CANCELADO
+}
+enum RequestStatus {
+  PENDENTE
+  APROVADO
+  RECUSADO
+  RETIRADO
+  EXPIRADO
+}
+model User {
+  id String @id @default(uuid())
+  role Role @default(CLIENT)
+  name String
+  email String @unique
+  phone String
+  passwordHash String
+  active Boolean @default(true)
+  preferences Json?
+  createdAt DateTime @default(now())
+  sessions Session[]
+  resets PasswordReset[]
+  reservations Appointment[] @relation("owner")
+  createdReservations Appointment[] @relation("creator")
+  requests BookingRequest[]
+  templates BookingTemplate[]
+  devices PushDevice[]
+  notifications Notification[]
+  deletionAt DateTime?
+}
+model Session {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  tokenHash String @unique
+  expiresAt DateTime
+  installationId String?
+  revokedAt DateTime?
+}
+model PasswordReset {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  tokenHash String @unique
+  expiresAt DateTime
+  consumedAt DateTime?
+}
+model Service {
+  id String @id @default(uuid())
+  name String
+  description String?
+  durationMinutes Int
+  priceCents Int
+  category String
+  isHaircut Boolean
+  active Boolean @default(true)
+}
+model AgendaLock {
+  id Int @id
+}
+model AgendaSettings {
+  id Int @id
+  slotMinutes Int
+  bookingHorizonDays Int
+  weekly Json
+}
+model DateException {
+  date String @id
+  windows Json
+}
+model Appointment {
+  id String @id @default(uuid())
+  ownerId String
+  owner User @relation("owner", fields: [ownerId], references: [id])
+  createdById String
+  creator User @relation("creator", fields: [createdById], references: [id])
+  startAt DateTime
+  endAt DateTime
+  totalDurationMinutes Int
+  totalPriceCents Int
+  composition Json
+  status Status @default(AGENDADO)
+  version Int @default(1)
+  cancelledAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events AppointmentEvent[]
+  request BookingRequest?
+  @@index([status, startAt, endAt])
+  @@index([ownerId, startAt])
+}
+model AppointmentEvent {
+  id String @id @default(uuid())
+  appointmentId String
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  actorId String
+  kind String
+  details Json
+  createdAt DateTime @default(now())
+}
+model BookingRequest {
+  id String @id @default(uuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id])
+  startAt DateTime
+  endAt DateTime
+  totalDurationMinutes Int
+  totalPriceCents Int
+  composition Json
+  quoteHash String
+  state RequestStatus @default(PENDENTE)
+  decisionById String?
+  decisionAt DateTime?
+  reason String?
+  appointmentId String? @unique
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+  @@index([ownerId, state])
+  @@index([state, startAt])
+}
+model BookingTemplate {
+  id String @id @default(uuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id])
+  name String
+  composition Json
+}
+model PushDevice {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  installationId String @unique
+  token String @unique
+  platform String
+  active Boolean @default(true)
+  lastSeen DateTime @updatedAt
+  deliveries Delivery[]
+}
+model Notification {
+  id String @id @default(uuid())
+  recipientId String
+  recipient User @relation(fields: [recipientId], references: [id])
+  kind String
+  dedupeKey String @unique
+  scheduleAt DateTime
+  readAt DateTime?
+  expandedAt DateTime?
+  cancelledAt DateTime?
+  appointmentId String?
+  version Int?
+  details Json?
+  deliveries Delivery[]
+  @@index([expandedAt, scheduleAt])
+  @@index([recipientId, scheduleAt])
+}
+model Delivery {
+  id String @id @default(uuid())
+  notificationId String
+  notification Notification @relation(fields: [notificationId], references: [id])
+  deviceId String
+  device PushDevice @relation(fields: [deviceId], references: [id])
+  token String
+  state String @default("PENDING")
+  attempts Int @default(0)
+  nextAt DateTime
+  leaseUntil DateTime?
+  leaseId String?
+  ticket String?
+  receipt String?
+  @@unique([notificationId, deviceId])
+  @@index([state, nextAt])
+}
+model IdempotencyRecord {
+  actorId String
+  operation String
+  key String
+  requestHash String
+  referenceId String
+  kind String
+  expiresAt DateTime
+  @@id([actorId, operation, key])
+  @@index([expiresAt])
+}

@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "AjudaBarber",
+    "slug": "ajudabarber",
+    "scheme": "ajudabarber",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": { "package": "com.viniciussxdev.ajudabarber" },
+    "ios": { "bundleIdentifier": "com.viniciussxdev.ajudabarber" },
+    "plugins": ["expo-secure-store", "expo-notifications", "expo-dev-client"]
+  }
+}
